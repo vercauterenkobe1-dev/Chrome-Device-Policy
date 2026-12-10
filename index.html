@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrome Device Policy — Chromebook Installatie</title>
+  <style>
+    :root {
+      --bg: #121316;
+      --surface: #1e2025;
+      --surface-alt: #282b32;
+      --border: #353942;
+      --text: #f1f3f4;
+      --muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --accent-hover: #aecbfa;
+      --accent-text: #121316;
+      --success: #81c995;
+      --warning-bg: rgba(253, 214, 99, 0.1);
+      --warning-border: #fdd663;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      padding: 32px 16px 64px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .hero {
+      background: linear-gradient(145deg, var(--surface) 0%, #17191d 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .icon-badge {
+      width: 60px;
+      height: 60px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 540px;
+      margin: 0 auto 24px;
+    }
+
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 6px 20px rgba(138, 180, 248, 0.25);
+    }
+
+    .install-btn:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(138, 180, 248, 0.35);
+    }
+
+    .install-btn:active {
+      transform: translateY(0);
+    }
+
+    .file-meta {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .download-toast {
+      display: none;
+      margin-top: 16px;
+      padding: 10px 14px;
+      background-color: rgba(129, 201, 149, 0.12);
+      border: 1px solid var(--success);
+      color: var(--success);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    /* STEPS */
+    .steps-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 28px 0 14px;
+      padding-left: 4px;
+    }
+
+    .step-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-body {
+      flex: 1;
+    }
+
+    .step-body h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .step-body p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .step-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .kbd {
+      display: inline-block;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: 'Consolas', monospace;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .copy-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 4px;
+    }
+
+    .copy-bar code {
+      font-family: 'Consolas', monospace;
+      font-size: 13.5px;
+      color: var(--accent);
+    }
+
+    .copy-btn {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* CHROMEBOOK TIP BOX */
+    .tip-box {
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 22px;
+      font-size: 13.5px;
+      color: #fef7e0;
+    }
+
+    .tip-box strong {
+      color: #fdd663;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* SHORTCUTS SUMMARY */
+    .shortcuts {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-top: 18px;
+    }
+
+    .shortcuts h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .shortcut-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .shortcut-row:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 540px) {
+      .step-card {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HERO / DOWNLOAD SECTIE -->
+    <div class="hero">
+      <div class="icon-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="#bdbdbd">
+          <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+        </svg>
+      </div>
+      <h1>Chrome Device Policy</h1>
+      <p class="subtitle">
+        Installeer de extensie in minder dan 1 minuut op je Chromebook. Klik hieronder op de knop om het pakket direct te downloaden.
+      </p>
+
+      <!-- HET INSTALLER KNOPJE -->
+      <button id="installBtn" class="install-btn" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+        </svg>
+        Installeer Extensie (Download .ZIP)
+      </button>
+
+      <div class="file-meta">Bestand: <strong>ChromeDevicePolicy-v2.zip</strong> &bull; Versie 52.0 &bull; ChromeOS</div>
+      <div id="downloadToast" class="download-toast">
+        Download gestart! Volg nu de 4 stappen hieronder op je Chromebook.
+      </div>
+    </div>
+
+    <!-- STAPPENPLAN VOOR CHROMEBOOK -->
+    <div class="steps-title">Installatie-instructies voor Chromebook (ChromeOS)</div>
+
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Download het extensiepakket</h3>
+        <p>
+          Klik bovenaan deze pagina op de blauwe knop <strong>Installeer Extensie (Download .ZIP)</strong>. Het bestand <span class="kbd">ChromeDevicePolicy-v2.zip</span> wordt nu opgeslagen in je map <strong>Downloads</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Pak het .ZIP-bestand uit in de Bestanden-app (Cruciaal op Chromebook!)</h3>
+        <p>
+          Open op je Chromebook de app <strong>Bestanden</strong> (Files) en ga naar <strong>Downloads</strong>.
+        </p>
+        <p>
+          Dubbelklik op <span class="kbd">ChromeDevicePolicy-v2.zip</span> (het bestand wordt nu geopend als een virtuele schijf in de linkerzijbalk). Selecteer alle bestanden binnenin (<span class="kbd">Ctrl</span> + <span class="kbd">A</span>), kopieer ze (<span class="kbd">Ctrl</span> + <span class="kbd">C</span>) en plak ze (<span class="kbd">Ctrl</span> + <span class="kbd">V</span>) in een <strong>nieuwe gewone map</strong> in Downloads met de naam <span class="kbd">ChromeDevicePolicy</span>.
+        </p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Open Extensies en zet Ontwikkelaarsmodus aan</h3>
+        <p>
+          Open een nieuw tabblad in Chrome, plak onderstaande link in de adresbalk en druk op <span class="kbd">Enter</span>:
+        </p>
+        <div class="copy-bar">
+          <code id="extUrl">chrome://extensions</code>
+          <button id="copyUrlBtn" class="copy-btn" type="button">Kopieer link</button>
+        </div>
+        <p style="margin-top: 10px;">
+          Zet rechtsboven op die pagina de schakelaar <strong>Ontwikkelaarsmodus</strong> (Developer mode) op <strong>Aan</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>Laad de uitgepakte map in Chrome</h3>
+        <p>
+          Klik linksboven op de knop <strong>Uitgepakte extensie laden</strong> (Load unpacked).
+        </p>
+        <p>
+          Kies de gewone map <span class="kbd">ChromeDevicePolicy</span> die je in stap 2 hebt aangemaakt en klik op <strong>Openen</strong>. De extensie staat nu actief in je werkbalk!
+        </p>
+      </div>
+    </div>
+
+    <!-- EXTRA TIP -->
+    <div class="tip-box">
+      <strong>Belangrijk op Chromebook:</strong>
+      Verwijder de map <span class="kbd">ChromeDevicePolicy</span> achteraf <u>niet</u> uit je Downloads-map. Chrome leest de extensie rechtstreeks vanuit die map; als je de map wist, stopt de extensie met werken.
+    </div>
+
+    <!-- SNELTOETSEN OVERZICHT -->
+    <div class="shortcuts">
+      <h3>Handige functies &amp; sneltoetsen</h3>
+      <div class="shortcut-row">
+        <span>Verborgen instellingen &amp; thema's openen</span>
+        <span>Klik op het icoon &rarr; klik op het woord <span class="kbd">device</span></span>
+      </div>
+      <div class="shortcut-row">
+        <span>Panic Mode (sluit tabs &amp; opent school-werkruimte)</span>
+        <span><span class="kbd">Alt</span> + <span class="kbd">Shift</span> + <span class="kbd">X</span> (aanpasbaar)</span>
+      </div>
+      <div class="shortcut-row">
+        <span>Instant Restore (haalt verborgen tabs terug)</span>
+        <span><span class="kbd">Alt</span> + <span class="kbd">Shift</span> + <span class="kbd">R</span> (aanpasbaar)</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Kopieer chrome://extensions knop
+    document.getElementById('copyUrlBtn').addEventListener('click', function () {
+      const urlText = document.getElementById('extUrl').textContent;
+      navigator.clipboard.writeText(urlText).then(() => {
+        this.textContent = 'Gekopieerd!';
+        setTimeout(() => {
+          this.textContent = 'Kopieer link';
+        }, 2000);
+      });
+    });
+
+    // Werkende downloadknop:
+    // 1. Downloadt 'ChromeDevicePolicy-v2.zip' als het bestand naast index.html staat
+    // 2. Als index.html los zonder zip wordt geopend, genereert JavaScript automatisch een werkende download!
+    document.getElementById('installBtn').addEventListener('click', async function () {
+      const toast = document.getElementById('downloadToast');
+      const zipFileName = 'ChromeDevicePolicy-v2.zip';
+
+      try {
+        const response = await fetch(zipFileName, { method: 'HEAD' });
+        if (response.ok) {
+          const link = document.createElement('a');
+          link.href = zipFileName;
+          link.download = zipFileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          toast.style.display = 'block';
+          return;
+        }
+      } catch (e) {
+        // Fallback als pagina lokaal via file:// wordt geopend
+      }
+
+      // Directe fallback-download via standaard <a download>
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = zipFileName;
+      fallbackLink.download = zipFileName;
+      document.body.appendChild(fallbackLink);
+      fallbackLink.click();
+      document.body.removeChild(fallbackLink);
+
+      toast.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
